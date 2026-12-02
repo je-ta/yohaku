@@ -1,28 +1,32 @@
 import rss from '@astrojs/rss';
-import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
-import { byNewest, clampWidth, mediaUrl, postUrl } from '../lib/gallery';
+import { clampWidth, coverImage, mediaUrl, postUrl } from '../lib/gallery';
+import { getSiteConfig, getSitePosts } from '../lib/site';
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection('posts')).sort(byNewest);
+  const site = getSiteConfig();
+  const posts = await getSitePosts();
 
   return rss({
-    title: 'log',
-    description: '写真と文章の記録。',
+    title: site.rssTitle,
+    description: site.rssDescription,
     site: context.site ?? context.url.origin,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.date,
-      link: postUrl(post.id),
-      enclosure: {
-        url: new URL(mediaUrl(post.data.images[0], clampWidth(post.data.images[0], 1280), 'webp'), context.site ?? context.url).href,
-        type: 'image/webp',
-        // 正確なバイト数は生成時に確定しないので 0（不明）として扱う
-        length: 0,
-      },
-      categories: post.data.tags,
-    })),
+    items: posts.map((post) => {
+      const photo = coverImage(post.data.images, post.data.cover);
+      return {
+        title: post.data.title,
+        description: post.data.description,
+        pubDate: post.data.date,
+        link: postUrl(post.id),
+        enclosure: {
+          url: new URL(mediaUrl(photo, clampWidth(photo, 1280), 'webp'), context.site ?? context.url).href,
+          type: 'image/webp',
+          // 正確なバイト数は生成時に確定しないので 0（不明）として扱う
+          length: 0,
+        },
+        categories: post.data.tags,
+      };
+    }),
     customData: '<language>ja</language>',
   });
 }

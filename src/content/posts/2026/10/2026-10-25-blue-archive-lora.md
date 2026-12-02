@@ -1,7 +1,8 @@
 ---
 title: 【MOSS Image】Blue ArchiveキャラLoRAで10人を生成
 date: 2026-10-25
-category: still-life
+category: lora
+adult: true
 tags:
   - local-llm
   - image-generation

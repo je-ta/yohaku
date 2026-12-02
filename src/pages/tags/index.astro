@@ -1,9 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { byNewest, imageSrcSet, mediaUrl, postUrl } from '../../lib/gallery';
+import { coverImage, imageSrcSet, mediaUrl, postUrl } from '../../lib/gallery';
+import { getSiteConfig, getSitePosts } from '../../lib/site';
 
-const posts = (await getCollection('posts')).sort(byNewest);
+const site = getSiteConfig();
+const posts = await getSitePosts();
 
 type Group = { tag: string; posts: typeof posts };
 
@@ -22,8 +23,8 @@ const sortedGroups = [...groups.values()].sort(
 ---
 
 <BaseLayout
-  title="Tags — log"
-  description="記事をタグから探す。"
+  title={`Tags — ${site.name}`}
+  description={`${site.name} の記事をタグから探す。`}
 >
   <header class="page-head wrap">
     <p class="eyebrow">Tags</p>
@@ -59,7 +60,7 @@ const sortedGroups = [...groups.values()].sort(
           </div>
           <ul class="tag-group__posts">
             {group.posts.map((post) => {
-              const photo = post.data.images[0];
+              const photo = coverImage(post.data.images, post.data.cover);
               return (
                 <li>
                   <a href={postUrl(post.id)}>

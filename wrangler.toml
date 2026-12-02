@@ -1,11 +1,15 @@
-# Cloudflare Workers の静的アセット配信＋計測。
-# wrangler 4.15x 以降、Pages は Workers に統合されたのでこちらの形式を使う。
+# Cloudflare Workers の静的アセット配信＋計測（一般・技術検証サイト: tech.yohakuhub.com）。
+# Custom Domain は Cloudflare ダッシュボード側で管理し、routes はここに書かない。
 name = "yohaku"
 main = "./worker/index.ts"
 compatibility_date = "2026-10-24"
+workers_dev = false
+
+[vars]
+SITE_NAME = "yohaku tech"
 
 [assets]
-directory = "./dist"
+directory = "./dist-tech"
 binding = "ASSETS"
 # 存在しないパスは 404.html を返す
 not_found_handling = "404-page"

@@ -25,19 +25,25 @@ async function main() {
     throw new Error('使い方: bun run indexnow -- --dry-run（実際に送信するときは引数なし）');
   }
 
+  const variant = process.env.SITE_VARIANT === 'r18' ? 'r18' : 'tech';
+  const defaultOutDir = variant === 'r18' ? 'dist-r18' : 'dist-tech';
+  const outDir = (process.env.OUT_DIR ?? defaultOutDir).replace(/^\.\//, '');
+  const defaultSiteUrl =
+    variant === 'r18' ? 'https://r18.yohakuhub.com' : 'https://tech.yohakuhub.com';
+
   let sitemap;
   try {
-    sitemap = await readFile(new URL('dist/sitemap-0.xml', root), 'utf8');
+    sitemap = await readFile(new URL(`${outDir}/sitemap-0.xml`, root), 'utf8');
   } catch (error) {
-    throw new Error('dist/sitemap-0.xml を読めません。先に bun run build を実行してください。', { cause: error });
+    throw new Error(`${outDir}/sitemap-0.xml を読めません。先に bun run build を実行してください。`, { cause: error });
   }
   const urlList = [...sitemap.matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/g)]
     .map((match) => decodeXml(match[1].trim()));
   if (urlList.length === 0) {
-    throw new Error('dist/sitemap-0.xml に <loc> がありません。サイトマップを確認してください。');
+    throw new Error(`${outDir}/sitemap-0.xml に <loc> がありません。サイトマップを確認してください。`);
   }
 
-  const site = new URL(process.env.SITE_URL ?? 'https://yohaku.je-ta-gallery.workers.dev');
+  const site = new URL(process.env.SITE_URL ?? defaultSiteUrl);
   if (site.protocol !== 'https:') {
     throw new Error('SITE_URL は https:// で指定してください。');
   }

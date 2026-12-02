@@ -34,6 +34,8 @@ const posts = defineCollection({
     cover: z.string().optional(),
     /** 記事末尾のギャラリーを出すか。本文中に差し込む記事では false にする。 */
     gallery: z.boolean().default(true),
+    /** 成人向け（NSFW）記事か。true なら r18 サイト、false なら tech サイトへ振り分ける。 */
+    adult: z.boolean().default(false),
     images: z.array(imageSchema).min(1),
   }),
 });

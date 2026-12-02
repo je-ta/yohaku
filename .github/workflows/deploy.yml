@@ -29,12 +29,18 @@ jobs:
       - name: Type check
         run: bun run check
 
-      - name: Build
+      - name: Build both sites (tech & r18)
         run: bun run build
-        env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://yohaku.je-ta-gallery.workers.dev' }}
 
-      - name: Deploy
+      - name: Ensure D1 schema (r18)
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: d1 execute yohaku-r18-analytics --remote --file=worker/schema.sql --config wrangler.r18.toml
+
+      - name: Deploy tech (yohaku -> tech.yohakuhub.com)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -47,8 +53,21 @@ jobs:
         env:
           ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
 
-      - name: Notify IndexNow
-        run: bun run indexnow
-        continue-on-error: true
+      - name: Deploy r18 (yohaku-r18 -> r18.yohakuhub.com)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.r18.toml
+          secrets: |
+            ADMIN_PASS
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://yohaku.je-ta-gallery.workers.dev' }}
+          ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
+
+      - name: Notify IndexNow (tech)
+        run: bun run indexnow:tech
+        continue-on-error: true
+
+      - name: Notify IndexNow (r18)
+        run: bun run indexnow:r18
+        continue-on-error: true

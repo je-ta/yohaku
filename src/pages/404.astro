@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getCollection } from 'astro:content';
-import { byNewest, postUrl } from '../lib/gallery';
+import { postUrl } from '../lib/gallery';
+import { getSiteConfig, getSitePosts } from '../lib/site';
 
-const posts = (await getCollection('posts')).sort(byNewest);
+const site = getSiteConfig();
+const posts = await getSitePosts();
 ---
 
-<BaseLayout title="404 — log" noindex>
+<BaseLayout title={`404 — ${site.name}`} noindex>
   <section class="notfound wrap">
     <p class="eyebrow">404</p>
     <h1 class="notfound__title">ページが見つかりません</h1>

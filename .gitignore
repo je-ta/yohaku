@@ -1,5 +1,7 @@
 # build output
 dist/
+dist-tech/
+dist-r18/
 .astro/
 
 # dependencies

@@ -1,13 +1,15 @@
 ---
 title: ホシノ　MOSS-Image生成ギャラリー
 date: 2026-10-25
-category: still-life
+category: gallery
+adult: true
 tags:
   - blue-archive
   - hoshino
   - moss-image
+  - lora
   - anime
-description: MOSS-ImageとBlue Archive LoRAで生成したホシノのギャラリー。
+description: RTX 2080 SUPER 8GBのMOSS-ImageとBlue Archive LoRA（品質優先・25step/cfg 3.0）で生成したホシノ30枚のギャラリー。
 cover: 7f27f6b9e838002d
 gallery: false
 images:
@@ -253,6 +255,8 @@ images:
     alt: ホシノ
 ---
 
+MOSS-Image（Q4_K_M）と Civitai の Blue Archive style LoRA（v0.9）を使い、RTX 2080 SUPER（8GB VRAM）で生成したホシノ 30 枚のギャラリー。
+
 ![1](photo:7f27f6b9e838002d)
 
 ![2](photo:4f3fb80105d88478)
@@ -312,3 +316,13 @@ images:
 ![29](photo:8ee23aed82da3823)
 
 ![30](photo:ed4f8e6abf007690)
+
+## 生成設定メモ
+
+| 項目 | 設定 |
+|---|---|
+| モデル | MOSS-Image SFT Q4_K_M（GGUF） |
+| エンコーダ | Qwen3.5-9B W4A8（CPU） |
+| スタイル LoRA | 【MOSS Image】Blue Archive style v0.9（strength 0.9） |
+| 解像度 / 枚数 | 1024×1024 / 30 枚（10 パターン × 3 seed） |
+| 生成環境 | RTX 2080 SUPER（8GB VRAM） / ComfyUI |

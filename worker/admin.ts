@@ -48,7 +48,7 @@ function dayKey(ms: number): string {
   return new Date(ms + JST_OFFSET).toISOString().slice(0, 10);
 }
 
-export async function renderAdmin(db: D1Database, url: URL): Promise<string> {
+export async function renderAdmin(db: D1Database, url: URL, siteName = 'yohaku'): Promise<string> {
   const requested = Number(url.searchParams.get('range'));
   const range: Range = RANGES.includes(requested as Range) ? (requested as Range) : 30;
 
@@ -142,6 +142,7 @@ export async function renderAdmin(db: D1Database, url: URL): Promise<string> {
   const empty = views === 0 && all.views === 0;
 
   return page({
+    siteName,
     range,
     days,
     views,
@@ -193,6 +194,7 @@ function delta(current: number, previous: number): { text: string; dir: 'up' | '
 }
 
 interface PageData {
+  siteName: string;
   range: Range;
   days: DailyRow[];
   views: number;
@@ -215,7 +217,7 @@ function page(d: PageData): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Analytics — log</title>
+<title>Analytics — ${esc(d.siteName)}</title>
 <style>${STYLES}</style>
 </head>
 <body>
@@ -223,7 +225,7 @@ function page(d: PageData): string {
   <header class="head">
     <div>
       <p class="eyebrow">Analytics</p>
-      <h1>log</h1>
+      <h1>${esc(d.siteName)}</h1>
     </div>
     <nav class="ranges" aria-label="期間">
       ${RANGES.map(

@@ -24,6 +24,8 @@ interface Env {
   DB: D1Database;
   /** Basic 認証のパスワード。未設定なら /admin は閉じる。 */
   ADMIN_PASS?: string;
+  /** 管理画面に表示するサイト名。 */
+  SITE_NAME?: string;
 }
 
 interface ExecContext {
@@ -170,7 +172,7 @@ async function handleAdmin(request: Request, env: Env): Promise<Response> {
   if (user !== 'admin' || !timingSafeEqual(pass, env.ADMIN_PASS)) return unauthorized();
 
   const { renderAdmin } = await import('./admin');
-  const html = await renderAdmin(env.DB, new URL(request.url));
+  const html = await renderAdmin(env.DB, new URL(request.url), env.SITE_NAME ?? 'yohaku');
   return new Response(html, {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',

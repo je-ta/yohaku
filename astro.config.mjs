@@ -3,14 +3,19 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { inlinePhotos } from './src/lib/inline-photos.mjs';
 
-// サイトの URL。GitHub Pages で <user>.github.io/<repo>/ に出す場合は
-// site に https://<user>.github.io、base に '/<repo>' を入れる。
-const site = process.env.SITE_URL ?? 'https://yohaku.je-ta-gallery.workers.dev';
+const variant = process.env.SITE_VARIANT === 'r18' ? 'r18' : 'tech';
+const defaultSite =
+  variant === 'r18' ? 'https://r18.yohakuhub.com' : 'https://tech.yohakuhub.com';
+const defaultOutDir = variant === 'r18' ? './dist-r18' : './dist-tech';
+
+const site = process.env.SITE_URL ?? defaultSite;
 const base = process.env.BASE_PATH ?? '/';
+const outDir = process.env.OUT_DIR ?? defaultOutDir;
 
 export default defineConfig({
   site,
   base,
+  outDir,
   trailingSlash: 'ignore',
   // v7 の既定は 'jsx' だが、日本語の文中の改行が空白に化けるので HTML 準拠に戻す
   compressHTML: true,

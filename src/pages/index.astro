@@ -1,32 +1,34 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { getCollection } from 'astro:content';
-import { byNewest, clampWidth, mediaUrl, url } from '../lib/gallery';
+import { clampWidth, coverImage, mediaUrl, url } from '../lib/gallery';
+import { getSiteConfig, getSitePosts } from '../lib/site';
 
-const posts = (await getCollection('posts')).sort(byNewest);
+const site = getSiteConfig();
+const posts = await getSitePosts();
 
 const featured = posts[0];
 const rest = posts.slice(1);
 const totalPhotos = posts.reduce((sum, post) => sum + post.data.images.length, 0);
+const featuredCover = featured ? coverImage(featured.data.images, featured.data.cover) : undefined;
 
 const categories = [...new Set(posts.map((post) => post.data.category))].sort();
 ---
 
 <BaseLayout
-  title="log — 写真を、ゆっくり見る。"
-  description="日々の光景を写真と文章で綴る記録。"
-  image={featured ? mediaUrl(featured.data.images[0], clampWidth(featured.data.images[0], 1280), 'webp') : undefined}
+  title={site.homeTitle}
+  description={site.description}
+  image={featuredCover ? mediaUrl(featuredCover, clampWidth(featuredCover, 1280), 'webp') : undefined}
 >
   <section class="hero wrap">
-    <p class="eyebrow">Photographs & Notes</p>
-    <h1 class="hero__title">写真を、ゆっくり見る。</h1>
+    <p class="eyebrow">{site.homeEyebrow}</p>
+    <h1 class="hero__title">{site.homeHeading}</h1>
     <p class="hero__lead">
-      日々の光景を、静かに切り取る。{posts.length} 本の記事に{totalPhotos} 枚の写真を収めています。
+      {site.homeLead} {posts.length} 本の記事に {totalPhotos} 枚の{site.photoUnit}を収めています。
     </p>
     <ul class="hero__stats">
       <li><strong>{posts.length}</strong><span>記事</span></li>
-      <li><strong>{totalPhotos}</strong><span>写真</span></li>
+      <li><strong>{totalPhotos}</strong><span>{site.photoUnit}</span></li>
       <li><strong>{categories.length}</strong><span>カテゴリ</span></li>
     </ul>
   </section>
