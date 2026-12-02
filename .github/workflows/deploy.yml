@@ -32,14 +32,6 @@ jobs:
       - name: Build both sites (tech & r18)
         run: bun run build
 
-      - name: Ensure D1 schema (r18)
-        uses: cloudflare/wrangler-action@v3
-        continue-on-error: true
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: d1 execute yohaku-r18-analytics --remote --file=worker/schema.sql --config wrangler.r18.toml
-
       - name: Deploy tech (yohaku -> tech.yohakuhub.com)
         uses: cloudflare/wrangler-action@v3
         with:

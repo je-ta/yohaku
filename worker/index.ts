@@ -43,6 +43,29 @@ const BOT_PATTERN =
 
 const MOBILE_PATTERN = /iphone|ipod|android.*mobile|windows phone/i;
 
+/** D1 テーブルの初期化済みフラグ（Worker インスタンス単位）。 */
+let schemaReady = false;
+
+async function ensureSchema(db: D1Database): Promise<void> {
+  if (schemaReady) return;
+  await db.batch([
+    db.prepare(
+      `CREATE TABLE IF NOT EXISTS pageviews (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        ts INTEGER NOT NULL,
+        path TEXT NOT NULL,
+        referrer TEXT NOT NULL DEFAULT '',
+        country TEXT NOT NULL DEFAULT '',
+        device TEXT NOT NULL DEFAULT '',
+        visitor TEXT NOT NULL
+      )`,
+    ),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_pageviews_ts ON pageviews (ts)'),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_pageviews_path_ts ON pageviews (path, ts)'),
+  ]);
+  schemaReady = true;
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecContext): Promise<Response> {
     const url = new URL(request.url);
@@ -98,11 +121,16 @@ async function handleBeacon(
     ? 'mobile'
     : 'desktop';
 
-  const insert = env.DB.prepare(
-    'INSERT INTO pageviews (ts, path, referrer, country, device, visitor) VALUES (?, ?, ?, ?, ?, ?)',
-  ).bind(Date.now(), pagePath, referrer, country, device, visitor.id);
+  const record = async () => {
+    await ensureSchema(env.DB);
+    await env.DB.prepare(
+      'INSERT INTO pageviews (ts, path, referrer, country, device, visitor) VALUES (?, ?, ?, ?, ?, ?)',
+    )
+      .bind(Date.now(), pagePath, referrer, country, device, visitor.id)
+      .run();
+  };
 
-  ctx.waitUntil(insert.run().catch(() => undefined));
+  ctx.waitUntil(record().catch(() => undefined));
   return response;
 }
 
@@ -171,6 +199,7 @@ async function handleAdmin(request: Request, env: Env): Promise<Response> {
   const pass = split === -1 ? '' : decoded.slice(split + 1);
   if (user !== 'admin' || !timingSafeEqual(pass, env.ADMIN_PASS)) return unauthorized();
 
+  await ensureSchema(env.DB);
   const { renderAdmin } = await import('./admin');
   const html = await renderAdmin(env.DB, new URL(request.url), env.SITE_NAME ?? 'yohaku');
   return new Response(html, {
