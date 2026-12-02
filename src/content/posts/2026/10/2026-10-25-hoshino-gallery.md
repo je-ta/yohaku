@@ -2,7 +2,7 @@
 title: ホシノ　MOSS-Image生成ギャラリー
 date: 2026-10-25
 category: gallery
-adult: true
+site: gallery
 tags:
   - blue-archive
   - hoshino

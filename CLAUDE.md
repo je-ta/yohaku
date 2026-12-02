@@ -74,7 +74,7 @@ images:
 | `tags` | | 複数可。`/tags/` ページで自動的にまとめられる |
 | `description` | | 一覧カードと OGP の説明。空でも動く |
 | `cover` | | 一覧サムネに使う画像の `id`。省略時は先頭の画像 |
-| `adult` | | `true` なら `r18.yohakuhub.com`、`false`（省略時）なら `tech.yohakuhub.com` に振り分け |
+| `site` | | `blog`（省略時：`blog.yohakuhub.com`）または `gallery`（`gallery.yohakuhub.com`）に振り分け |
 | `images` | ✓ | 1枚以上 |
 
 #### `images` の各項目
@@ -165,12 +165,12 @@ wrangler secret put ADMIN_PASS       # 管理画面のパスワード
 
 ## 検索エンジン・サイト分離
 
-- 1 リポジトリから 2 つの独立したサイトをビルド・デプロイする:
-  - `tech.yohakuhub.com`（Worker: `yohaku` / `wrangler.toml` / `dist-tech`）: `adult: false` の一般向け検証記事
-  - `r18.yohakuhub.com`（Worker: `yohaku-r18` / `wrangler.r18.toml` / `dist-r18`）: `adult: true` の成人向け記事・ギャラリー（`<meta name="rating" content="adult">` 付き）
+- 1 リポジトリから 2 つの R-18 サイト（どちらも `<meta name="rating" content="adult">` 付き）をビルド・デプロイする:
+  - `blog.yohakuhub.com`（Worker: `yohaku` / `wrangler.toml` / `dist-blog`）: `site: blog` の検証・ブログ記事
+  - `gallery.yohakuhub.com`（Worker: `yohaku-r18` / `wrangler.gallery.toml` / `dist-gallery`）: `site: gallery` の画像ギャラリー記事
 - ビルド後の `scripts/prune-dist-media.mjs` で、各サイトの記事で使わない画像は出力先の `media/` から除外する。
 - `robots.txt` と `llms.txt` は `src/pages/robots.txt.ts`・`src/pages/llms.txt.ts` から各サイトの URL・記事一覧に合わせて自動生成する。
-- IndexNow のキーは `public/d8ebbbd55842a114185853cab49e7fd9.txt`。CI はデプロイ後に `tech` / `r18` 両方の `sitemap-0.xml` を通知する。
+- IndexNow のキーは `public/d8ebbbd55842a114185853cab49e7fd9.txt`。CI はデプロイ後に `blog` / `gallery` 両方の `sitemap-0.xml` を通知する。
 - Google は IndexNow 非対応なので、Google への登録・確認は Search Console で行う。
 
 ## 技術的な前提

@@ -3,10 +3,10 @@ import sitemap from '@astrojs/sitemap';
 import { satteri } from '@astrojs/markdown-satteri';
 import { inlinePhotos } from './src/lib/inline-photos.mjs';
 
-const variant = process.env.SITE_VARIANT === 'r18' ? 'r18' : 'tech';
+const variant = process.env.SITE_VARIANT === 'gallery' ? 'gallery' : 'blog';
 const defaultSite =
-  variant === 'r18' ? 'https://r18.yohakuhub.com' : 'https://tech.yohakuhub.com';
-const defaultOutDir = variant === 'r18' ? './dist-r18' : './dist-tech';
+  variant === 'gallery' ? 'https://gallery.yohakuhub.com' : 'https://blog.yohakuhub.com';
+const defaultOutDir = variant === 'gallery' ? './dist-gallery' : './dist-blog';
 
 const site = process.env.SITE_URL ?? defaultSite;
 const base = process.env.BASE_PATH ?? '/';

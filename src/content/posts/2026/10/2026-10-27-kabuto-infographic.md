@@ -2,7 +2,7 @@
 title: RTX 2080 SUPER 8GBのMOSS-ImageでB-BOXレイアウトを使いカブトムシ図鑑インフォグラフィックを作る
 date: 2026-10-27T12:40:00+09:00
 category: guide
-adult: false
+site: blog
 tags:
   - local-llm
   - image-generation

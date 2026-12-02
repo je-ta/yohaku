@@ -23,8 +23,8 @@ if (!title) {
 const slug = await ask('スラッグ (例: quiet-morning): ', 'untitled');
 const date = await ask(`日付 (YYYY-MM-DD) [${today}]: `, today);
 const category = await ask('カテゴリ (例: benchmark / guide / gallery / lora): ', 'benchmark');
-const adultInput = await ask('成人向け (r18 サイトに出す場合は y) [n]: ', 'n');
-const adult = /^y(es)?$/i.test(adultInput);
+const siteInput = await ask('配信先サイト (blog / gallery) [blog]: ', 'blog');
+const site = siteInput === 'gallery' ? 'gallery' : 'blog';
 const tags = await ask('タグ (カンマ区切り): ');
 rl.close();
 
@@ -56,7 +56,7 @@ const body = `---
 title: ${title}
 date: ${date}
 category: ${category}
-adult: ${adult}
+site: ${site}
 tags:
 ${tagList || '  - sample'}
 description: 一覧に出す短い説明を書く。

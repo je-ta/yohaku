@@ -1,5 +1,7 @@
 # build output
 dist/
+dist-blog/
+dist-gallery/
 dist-tech/
 dist-r18/
 .astro/

@@ -1,12 +1,14 @@
 import { getCollection } from 'astro:content';
 import { byNewest } from './gallery';
 
-export type SiteVariant = 'tech' | 'r18';
+export type SiteVariant = 'blog' | 'gallery';
 
 export interface SiteConfig {
   variant: SiteVariant;
   isAdult: boolean;
   defaultSiteUrl: string;
+  siblingUrl: string;
+  siblingLabel: string;
   name: string;
   brand: string;
   brandSub: string;
@@ -24,55 +26,59 @@ export interface SiteConfig {
 }
 
 const CONFIGS: Record<SiteVariant, SiteConfig> = {
-  tech: {
-    variant: 'tech',
-    isAdult: false,
-    defaultSiteUrl: 'https://tech.yohakuhub.com',
-    name: 'yohaku tech',
-    brand: 'yohaku',
-    brandSub: 'Local AI & Benchmarks',
-    homeTitle: 'yohaku tech — ローカルAI画像生成の実測記録',
-    homeEyebrow: 'Local AI & Benchmarks',
-    homeHeading: 'ローカルAI画像生成の実測記録',
-    homeLead:
-      'RTX 2080 SUPER（8GB VRAM）と ComfyUI を使った、画像生成モデルの速度比較・高速化・レイアウト検証の記録。',
-    description:
-      'RTX 2080 SUPER（8GB VRAM）でのMOSS-Image・Z-Image Turbo実測比較、高速化、B-BOXレイアウト検証の記録。',
-    footerNote: 'ローカル画像生成の実測ログ。',
-    photoUnit: '画像',
-    aboutEyebrow: 'About',
-    aboutLead:
-      'RTX 2080 SUPER（8GB VRAM）と ComfyUI を使い、ローカル画像生成モデルの生成速度・画質・設定を実測ベースで記録している技術メモです。',
-    rssTitle: 'yohaku tech',
-    rssDescription: 'ローカルAI画像生成の実測ベンチマークと検証メモ。',
-  },
-  r18: {
-    variant: 'r18',
+  blog: {
+    variant: 'blog',
     isAdult: true,
-    defaultSiteUrl: 'https://r18.yohakuhub.com',
-    name: 'yohaku r18',
-    brand: 'yohaku r18',
-    brandSub: 'AI NSFW Gallery & Logs',
-    homeTitle: 'yohaku r18 — AI画像生成 NSFWギャラリー＆検証ログ',
-    homeEyebrow: 'R-18 / AI NSFW Gallery',
-    homeHeading: 'AI画像生成 NSFWギャラリー＆検証ログ',
+    defaultSiteUrl: 'https://blog.yohakuhub.com',
+    siblingUrl: 'https://gallery.yohakuhub.com/',
+    siblingLabel: 'Gallery',
+    name: 'yohaku blog',
+    brand: 'yohaku',
+    brandSub: 'AI Image Gen Blog (R-18)',
+    homeTitle: 'yohaku blog — ローカルAI画像生成の検証ブログ（R-18）',
+    homeEyebrow: 'R-18 / Local AI Blog',
+    homeHeading: 'ローカルAI画像生成の検証ブログ',
     homeLead:
-      'RTX 2080 SUPER（8GB VRAM）と ComfyUI での MOSS-Image 生成ギャラリー、LoRA・プロンプト検証の記録（18歳未満閲覧禁止）。',
+      'RTX 2080 SUPER（8GB VRAM）と ComfyUI を使った、MOSS-Image・Z-Image Turbo の比較、高速化、LoRA・プロンプト検証の記録（18歳未満閲覧禁止）。',
     description:
-      'RTX 2080 SUPER（8GB VRAM）でのMOSS-Image NSFW生成ギャラリー、LoRA・プロンプトキャッシュ検証の記録（18歳未満閲覧禁止）。',
-    footerNote: '18歳未満閲覧禁止。AI画像生成の検証とギャラリー。',
+      'RTX 2080 SUPER（8GB VRAM）でのMOSS-Image・Z-Image Turbo比較、高速化、プロンプトキャッシュ、LoRA検証のブログ（R-18）。',
+    footerNote: '18歳未満閲覧禁止。ローカルAI画像生成の検証ブログ。',
+    photoUnit: '画像',
+    aboutEyebrow: 'About (R-18)',
+    aboutLead:
+      'RTX 2080 SUPER（8GB VRAM）と ComfyUI を使い、ローカル画像生成モデルの比較・高速化・LoRA・NSFW プロンプト検証を実測ベースで記録している成人向けブログです。18歳未満の方の閲覧はご遠慮ください。',
+    rssTitle: 'yohaku blog',
+    rssDescription: 'ローカルAI画像生成の実測ベンチマーク・LoRA・プロンプト検証ブログ（R-18）。',
+  },
+  gallery: {
+    variant: 'gallery',
+    isAdult: true,
+    defaultSiteUrl: 'https://gallery.yohakuhub.com',
+    siblingUrl: 'https://blog.yohakuhub.com/',
+    siblingLabel: 'Blog',
+    name: 'yohaku gallery',
+    brand: 'yohaku gallery',
+    brandSub: 'AI R-18 Image Gallery',
+    homeTitle: 'yohaku gallery — AIエロ画像ギャラリー（R-18）',
+    homeEyebrow: 'R-18 / AI Image Gallery',
+    homeHeading: 'AI生成 R-18 画像ギャラリー',
+    homeLead:
+      'MOSS-Image や LoRA を使ってローカル生成した成人向け（R-18）AI イラストのギャラリー集（18歳未満閲覧禁止）。',
+    description:
+      'MOSS-Image・LoRAでローカル生成した成人向け（R-18）AIイラストのギャラリー集（18歳未満閲覧禁止）。',
+    footerNote: '18歳未満閲覧禁止。AI生成 R-18 画像ギャラリー。',
     photoUnit: '生成画像',
     aboutEyebrow: 'About (R-18)',
     aboutLead:
-      'ローカル環境（RTX 2080 SUPER 8GB / ComfyUI）で生成した成人向け（NSFW）AI 画像ギャラリーと、LoRA・プロンプト検証の記録をまとめています。18歳未満の方の閲覧はご遠慮ください。',
-    rssTitle: 'yohaku r18',
-    rssDescription: 'ローカルAI画像生成のNSFWギャラリーとLoRA・プロンプト検証ログ（18歳未満閲覧禁止）。',
+      'ローカル環境（RTX 2080 SUPER 8GB / ComfyUI）で生成した成人向け（R-18）AI イラストを並べるギャラリーサイトです。検証記事やプロンプトの解説はブログ側（blog.yohakuhub.com）にまとめています。18歳未満の方の閲覧はご遠慮ください。',
+    rssTitle: 'yohaku gallery',
+    rssDescription: 'ローカルAI生成の成人向け（R-18）画像ギャラリー。',
   },
 };
 
 export function getSiteVariant(): SiteVariant {
   const raw = process.env.SITE_VARIANT ?? import.meta.env.SITE_VARIANT;
-  return raw === 'r18' ? 'r18' : 'tech';
+  return raw === 'gallery' ? 'gallery' : 'blog';
 }
 
 export function getSiteConfig(): SiteConfig {
@@ -80,7 +86,7 @@ export function getSiteConfig(): SiteConfig {
 }
 
 export async function getSitePosts() {
-  const { isAdult } = getSiteConfig();
+  const { variant } = getSiteConfig();
   const all = await getCollection('posts');
-  return all.filter((post) => Boolean(post.data.adult) === isAdult).sort(byNewest);
+  return all.filter((post) => post.data.site === variant).sort(byNewest);
 }

@@ -1,15 +1,13 @@
 #!/usr/bin/env node
-// ビルド出力先（dist-tech / dist-r18）の media/ から、
+// ビルド出力先（dist-blog / dist-gallery）の media/ から、
 // そのサイトの記事で使っていない画像ディレクトリを削除する。
-// これにより tech サイトに r18 画像が混入するのを防ぐ。
 
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 const root = new URL('../', import.meta.url).pathname;
-const variant = process.env.SITE_VARIANT === 'r18' ? 'r18' : 'tech';
-const wantAdult = variant === 'r18';
-const outDir = process.env.OUT_DIR ?? (wantAdult ? 'dist-r18' : 'dist-tech');
+const variant = process.env.SITE_VARIANT === 'gallery' ? 'gallery' : 'blog';
+const outDir = process.env.OUT_DIR ?? (variant === 'gallery' ? 'dist-gallery' : 'dist-blog');
 
 async function walkMarkdown(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -28,12 +26,12 @@ async function walkMarkdown(dir) {
 
 function parseFrontmatter(raw) {
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!match) return { adult: false, photoIds: [] };
+  if (!match) return { site: 'blog', photoIds: [] };
   const fm = match[1];
-  const adultMatch = fm.match(/^adult:\s*(true|false)\s*$/m);
-  const adult = adultMatch ? adultMatch[1] === 'true' : false;
+  const siteMatch = fm.match(/^site:\s*(blog|gallery)\s*$/m);
+  const site = siteMatch ? siteMatch[1] : 'blog';
   const photoIds = [...fm.matchAll(/^\s*photoId:\s*["']?([^"'\s#]+)["']?\s*$/gm)].map((m) => m[1]);
-  return { adult, photoIds };
+  return { site, photoIds };
 }
 
 async function main() {
@@ -43,8 +41,8 @@ async function main() {
 
   for (const file of files) {
     const raw = await readFile(file, 'utf8');
-    const { adult, photoIds } = parseFrontmatter(raw);
-    if (adult === wantAdult) {
+    const { site, photoIds } = parseFrontmatter(raw);
+    if (site === variant) {
       for (const id of photoIds) keep.add(id);
     }
   }

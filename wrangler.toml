@@ -1,4 +1,4 @@
-# Cloudflare Workers の静的アセット配信＋計測（一般・技術検証サイト: tech.yohakuhub.com）。
+# Cloudflare Workers の静的アセット配信＋計測（検証ブログ: blog.yohakuhub.com / R-18）。
 # Custom Domain は Cloudflare ダッシュボード側で管理し、routes はここに書かない。
 name = "yohaku"
 main = "./worker/index.ts"
@@ -6,10 +6,10 @@ compatibility_date = "2026-10-24"
 workers_dev = false
 
 [vars]
-SITE_NAME = "yohaku tech"
+SITE_NAME = "yohaku blog"
 
 [assets]
-directory = "./dist-tech"
+directory = "./dist-blog"
 binding = "ASSETS"
 # 存在しないパスは 404.html を返す
 not_found_handling = "404-page"

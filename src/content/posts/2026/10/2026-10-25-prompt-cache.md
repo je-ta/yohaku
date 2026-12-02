@@ -2,7 +2,7 @@
 title: MOSS-Imageのプロンプトキャッシュで10枚を5分で生成する
 date: 2026-10-25T16:25:15+09:00
 category: benchmark
-adult: true
+site: blog
 tags:
   - local-llm
   - image-generation

@@ -2,7 +2,7 @@
 title: RTX 2080 SUPER 8GBでMOSS-ImageとZ-Image Turboを比較した
 date: 2026-10-25T13:21:41+09:00
 category: benchmark
-adult: false
+site: blog
 tags:
   - local-llm
   - image-generation

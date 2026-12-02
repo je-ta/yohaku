@@ -25,11 +25,11 @@ async function main() {
     throw new Error('使い方: bun run indexnow -- --dry-run（実際に送信するときは引数なし）');
   }
 
-  const variant = process.env.SITE_VARIANT === 'r18' ? 'r18' : 'tech';
-  const defaultOutDir = variant === 'r18' ? 'dist-r18' : 'dist-tech';
+  const variant = process.env.SITE_VARIANT === 'gallery' ? 'gallery' : 'blog';
+  const defaultOutDir = variant === 'gallery' ? 'dist-gallery' : 'dist-blog';
   const outDir = (process.env.OUT_DIR ?? defaultOutDir).replace(/^\.\//, '');
   const defaultSiteUrl =
-    variant === 'r18' ? 'https://r18.yohakuhub.com' : 'https://tech.yohakuhub.com';
+    variant === 'gallery' ? 'https://gallery.yohakuhub.com' : 'https://blog.yohakuhub.com';
 
   let sitemap;
   try {
