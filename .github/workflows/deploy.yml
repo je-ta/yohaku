@@ -51,9 +51,12 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.r18.toml
-          secrets: |
-            ADMIN_PASS
+
+      - name: Sync ADMIN_PASS secret for yohaku-r18
+        run: printf '%s' "$ADMIN_PASS" | bunx wrangler secret put ADMIN_PASS --config wrangler.r18.toml
         env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ADMIN_PASS: ${{ secrets.ADMIN_PASS }}
 
       - name: Notify IndexNow (tech)
